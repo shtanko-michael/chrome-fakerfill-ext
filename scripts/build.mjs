@@ -17,6 +17,7 @@ await Promise.all([
     bundle: true,
     minify: true,
     format: "iife",
+    globalName: "FakerFillBackground",
     target: "chrome102",
     legalComments: "eof"
   }),

@@ -11,6 +11,28 @@ const DEFAULT_SETTINGS: Settings = {
   showToast: true
 };
 
+function isMissingContentScript(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /Could not establish connection|Receiving end does not exist|message port closed/i.test(message);
+}
+
+async function sendToContent<T>(
+  tabId: number,
+  frameId: number,
+  message: unknown
+): Promise<T> {
+  try {
+    return await chrome.tabs.sendMessage(tabId, message, { frameId }) as T;
+  } catch (error: unknown) {
+    if (!isMissingContentScript(error)) throw error;
+    await chrome.scripting.executeScript({
+      target: { tabId, frameIds: [frameId] },
+      files: ["content.js"]
+    });
+    return await chrome.tabs.sendMessage(tabId, message, { frameId }) as T;
+  }
+}
+
 function createMenu(id: string, title: string, parentId?: string): void {
   chrome.contextMenus.create({
     id,
@@ -52,11 +74,11 @@ async function resolveGeneratorId(
   frameId: number
 ): Promise<string | undefined> {
   if (menuItemId === AUTO_ID) {
-    const context = (await chrome.tabs.sendMessage(
+    const context = await sendToContent<FieldContext | undefined>(
       tabId,
-      { type: "get-field-context" },
-      { frameId }
-    )) as FieldContext | undefined;
+      frameId,
+      { type: "get-field-context" }
+    );
     return context ? inferGeneratorId(context) : undefined;
   }
 
@@ -69,7 +91,7 @@ async function resolveGeneratorId(
   return menuItemId.startsWith(prefix) ? menuItemId.slice(prefix.length) : undefined;
 }
 
-async function handleMenuClick(
+export async function handleMenuClick(
   info: chrome.contextMenus.OnClickData,
   tab?: chrome.tabs.Tab
 ): Promise<void> {
@@ -84,16 +106,16 @@ async function handleMenuClick(
   const definition = getGenerator(generatorId);
   if (value === undefined || !definition) return;
 
-  await chrome.tabs.sendMessage(
+  await sendToContent(
     tab.id,
+    frameId,
     {
       type: "insert-generated-value",
       value,
       mode: settings.insertMode,
       showToast: settings.showToast,
       label: definition.title
-    },
-    { frameId }
+    }
   );
   await chrome.storage.local.set({ lastGeneratorId: generatorId });
 }

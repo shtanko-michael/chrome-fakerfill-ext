@@ -8,8 +8,8 @@ const output = path.join(root, "dist");
 const manifest = JSON.parse(await readFile(path.join(output, "manifest.json"), "utf8"));
 
 assert.equal(manifest.manifest_version, 3);
-assert.deepEqual(manifest.permissions, ["contextMenus", "storage"]);
-assert.equal(manifest.host_permissions, undefined);
+assert.deepEqual(manifest.permissions, ["contextMenus", "storage", "activeTab", "scripting"]);
+assert.deepEqual(manifest.host_permissions, ["<all_urls>"]);
 assert.equal(manifest.content_security_policy, undefined);
 
 const requiredFiles = [

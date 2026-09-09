@@ -29,3 +29,8 @@ jobs:
 
       - name: Type-check, test, and build
         run: npm run check
+
+      - name: Test in Chrome
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npm run test:e2e && npm run test:preexisting-tab

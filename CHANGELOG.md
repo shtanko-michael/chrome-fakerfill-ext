@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.1] - 2026-09-09
+
+### Fixed
+
+- Generation and insertion now recover automatically when the target tab was already open before the extension was installed or reloaded.
+- Dynamically injected content handlers are idempotent and fall back to the focused editable element.
+
+### Added
+
+- Browser regression test for insertion into a pre-existing tab.
+
 ## [1.0.0] - 2026-09-09
 
 ### Added

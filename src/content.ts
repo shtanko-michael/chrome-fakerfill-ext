@@ -4,6 +4,7 @@ type EditableElement = HTMLInputElement | HTMLTextAreaElement | HTMLElement;
 
 let lastEditable: EditableElement | null = null;
 let lastRange: Range | null = null;
+const CONTENT_SCRIPT_MARKER = "__fakerFillContentScriptInstalled";
 
 function isEditable(element: EventTarget): element is EditableElement {
   if (!(element instanceof HTMLElement)) return false;
@@ -15,36 +16,57 @@ function isEditable(element: EventTarget): element is EditableElement {
   return element.isContentEditable;
 }
 
+function normalizeEditable(target: EditableElement): EditableElement {
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return target;
+  while (target.parentElement?.isContentEditable) target = target.parentElement;
+  return target;
+}
+
+function activeEditable(): EditableElement | null {
+  let active: Element | null = document.activeElement;
+  while (active instanceof HTMLElement && active.shadowRoot?.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  return active && isEditable(active) ? normalizeEditable(active) : null;
+}
+
+function currentEditable(): EditableElement | null {
+  if (lastEditable?.isConnected) return lastEditable;
+  lastEditable = activeEditable();
+  if (lastEditable && !(lastEditable instanceof HTMLInputElement) && !(lastEditable instanceof HTMLTextAreaElement)) {
+    const selection = document.getSelection();
+    if (selection?.rangeCount) {
+      const range = selection.getRangeAt(0);
+      if (selectionBelongsTo(lastEditable, range)) lastRange = range.cloneRange();
+    }
+  }
+  return lastEditable;
+}
+
 function selectionBelongsTo(target: HTMLElement, range: Range): boolean {
   const container = range.commonAncestorContainer;
   const node = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
   return node instanceof Node && (node === target || target.contains(node));
 }
 
-document.addEventListener(
-  "contextmenu",
-  (event) => {
-    let target = event.composedPath().find(isEditable) ?? null;
-    if (target && !(target instanceof HTMLInputElement) && !(target instanceof HTMLTextAreaElement)) {
-      while (target.parentElement?.isContentEditable) target = target.parentElement;
-    }
-    lastEditable = target;
-    lastRange = null;
+function rememberContextTarget(event: MouseEvent): void {
+  const candidate = event.composedPath().find(isEditable) ?? null;
+  const target = candidate ? normalizeEditable(candidate) : null;
+  lastEditable = target;
+  lastRange = null;
 
-    if (target && !(target instanceof HTMLInputElement) && !(target instanceof HTMLTextAreaElement)) {
-      const selection = document.getSelection();
-      if (selection?.rangeCount) {
-        const range = selection.getRangeAt(0);
-        if (selectionBelongsTo(target, range)) lastRange = range.cloneRange();
-      }
+  if (target && !(target instanceof HTMLInputElement) && !(target instanceof HTMLTextAreaElement)) {
+    const selection = document.getSelection();
+    if (selection?.rangeCount) {
+      const range = selection.getRangeAt(0);
+      if (selectionBelongsTo(target, range)) lastRange = range.cloneRange();
     }
-  },
-  true
-);
+  }
+}
 
 function describeField(): FieldContext | undefined {
-  const target = lastEditable;
-  if (!target || !target.isConnected) return undefined;
+  const target = currentEditable();
+  if (!target) return undefined;
 
   const labels = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
     ? Array.from(target.labels ?? []).map((label) => label.textContent ?? "")
@@ -200,14 +222,18 @@ function showToast(label: string): void {
   }, 1800);
 }
 
-chrome.runtime.onMessage.addListener((message: ContentMessage, _sender, sendResponse) => {
+function handleMessage(
+  message: ContentMessage,
+  _sender: chrome.runtime.MessageSender,
+  sendResponse: (response?: unknown) => void
+): void {
   if (message.type === "get-field-context") {
     sendResponse(describeField());
     return;
   }
 
-  const target = lastEditable;
-  if (!target || !target.isConnected) {
+  const target = currentEditable();
+  if (!target) {
     sendResponse({ inserted: false });
     return;
   }
@@ -218,4 +244,11 @@ chrome.runtime.onMessage.addListener((message: ContentMessage, _sender, sendResp
 
   if (inserted && message.showToast) showToast(message.label);
   sendResponse({ inserted });
-});
+}
+
+const contentScope = globalThis as typeof globalThis & Record<string, unknown>;
+if (!contentScope[CONTENT_SCRIPT_MARKER]) {
+  contentScope[CONTENT_SCRIPT_MARKER] = true;
+  document.addEventListener("contextmenu", rememberContextTarget, true);
+  chrome.runtime.onMessage.addListener(handleMessage);
+}
