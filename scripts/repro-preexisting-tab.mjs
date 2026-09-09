@@ -47,6 +47,12 @@ try {
   assert.ok(tabId, "Could not resolve the pre-existing tab");
 
   await worker.evaluate(async () => chrome.storage.sync.set({ insertMode: "cursor" }));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(
+    await worker.evaluate(async () => (await chrome.storage.sync.get("insertMode")).insertMode),
+    "cursor",
+    "The insertion mode was overwritten during installation"
+  );
   await page.$eval("#text", (element) => {
     element.focus();
     element.setSelectionRange(1, 2);

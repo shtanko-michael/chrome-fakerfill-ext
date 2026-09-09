@@ -65,7 +65,6 @@ async function rebuildMenus(): Promise<void> {
 
 chrome.runtime.onInstalled.addListener(() => {
   void rebuildMenus();
-  void chrome.storage.sync.get({ ...DEFAULT_SETTINGS }).then((stored) => chrome.storage.sync.set(stored));
 });
 
 async function resolveGeneratorId(

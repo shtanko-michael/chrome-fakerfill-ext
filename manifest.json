@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Faker Fill — тестовые данные",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Генерирует обезличенные тестовые данные в любом редактируемом поле через контекстное меню.",
   "minimum_chrome_version": "102",
   "permissions": ["contextMenus", "storage", "activeTab", "scripting"],

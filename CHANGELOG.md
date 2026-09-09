@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.2] - 2026-09-09
+
+### Fixed
+
+- Removed an installation-time storage race that could overwrite a freshly changed insertion mode with its default value.
+
 ## [1.0.1] - 2026-09-09
 
 ### Fixed
