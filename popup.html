@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Faker Fill</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="logo" aria-hidden="true">✦</div>
+        <div>
+          <h1>Faker Fill</h1>
+          <p class="subtitle">Тестовые данные в один клик</p>
+        </div>
+      </header>
+
+      <section class="hint">
+        <span class="hint-number">1</span>
+        <p>Нажмите правой кнопкой на поле</p>
+        <span class="hint-number">2</span>
+        <p>Выберите «Сгенерировать данные»</p>
+      </section>
+
+      <section class="settings" aria-labelledby="settings-title">
+        <div class="section-heading">
+          <h2 id="settings-title">Настройки</h2>
+          <span id="save-status" aria-live="polite">Сохранено</span>
+        </div>
+
+        <label>
+          <span>Язык данных</span>
+          <select id="locale">
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Режим вставки</span>
+          <select id="insert-mode">
+            <option value="replace">Заменять содержимое</option>
+            <option value="cursor">Вставлять у курсора</option>
+          </select>
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <strong>Показывать уведомление</strong>
+            <small>После успешной вставки</small>
+          </span>
+          <input id="show-toast" type="checkbox" />
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+      </section>
+
+      <footer>
+        <span class="privacy-dot"></span>
+        Данные создаются локально и никуда не отправляются
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

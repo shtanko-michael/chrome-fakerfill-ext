@@ -1,0 +1,28 @@
+{
+  "name": "faker-fill-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test src/**/*.test.ts",
+    "test:e2e": "node scripts/e2e.mjs",
+    "check:github": "node scripts/verify-github-files.mjs",
+    "check": "npm run typecheck && npm test && npm run build && node scripts/verify-dist.mjs && npm run check:github"
+  },
+  "dependencies": {
+    "@faker-js/faker": "10.6.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.2",
+    "@types/node": "^24.3.0",
+    "esbuild": "^0.25.10",
+    "puppeteer-core": "25.10.0",
+    "typescript": "^5.9.2",
+    "yaml": "^2.8.2"
+  }
+}
