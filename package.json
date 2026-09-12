@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "generate:demo": "node scripts/generate-readme-demo.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test src/**/*.test.ts",
     "test:e2e": "node scripts/e2e.mjs",
@@ -22,6 +23,8 @@
     "@types/chrome": "^0.1.2",
     "@types/node": "^24.3.0",
     "esbuild": "^0.25.10",
+    "gifenc": "1.0.3",
+    "pngjs": "7.0.0",
     "puppeteer-core": "25.10.0",
     "typescript": "^5.9.2",
     "yaml": "^2.8.2"

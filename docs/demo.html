@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=960, initial-scale=1" />
+    <title>Faker Fill demo</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { width: 960px; height: 540px; margin: 0; overflow: hidden; }
+      body {
+        display: grid;
+        place-items: center;
+        color: #182033;
+        background: radial-gradient(circle at 15% 10%, #dbeafe 0, transparent 32%), linear-gradient(145deg, #eef2ff, #f8fafc 55%, #e0f2fe);
+        font: 14px/1.4 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .browser {
+        position: relative;
+        width: 900px;
+        height: 490px;
+        overflow: hidden;
+        border: 1px solid rgba(51, 65, 85, .18);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 28px 75px rgba(51, 65, 85, .2), 0 4px 14px rgba(51, 65, 85, .08);
+      }
+      .chrome {
+        height: 79px;
+        padding: 10px 14px;
+        border-bottom: 1px solid #dfe3eb;
+        background: #eef1f6;
+      }
+      .tab-row { display: flex; align-items: center; gap: 9px; height: 27px; }
+      .dots { display: flex; gap: 7px; margin: 0 7px 0 1px; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; }
+      .dot:nth-child(1) { background: #ff5f57; }
+      .dot:nth-child(2) { background: #febc2e; }
+      .dot:nth-child(3) { background: #28c840; }
+      .tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 260px;
+        height: 30px;
+        padding: 0 13px;
+        border-radius: 10px 10px 0 0;
+        background: white;
+        color: #344054;
+        font-size: 12px;
+      }
+      .tab-icon, .extension-icon {
+        display: grid;
+        place-items: center;
+        color: white;
+        background: linear-gradient(145deg, #6366f1, #38bdf8);
+      }
+      .tab-icon { width: 17px; height: 17px; border-radius: 5px; font-size: 10px; }
+      .toolbar { display: flex; align-items: center; gap: 10px; height: 38px; padding-top: 5px; }
+      .nav { color: #64748b; font-size: 18px; letter-spacing: 9px; white-space: nowrap; }
+      .address {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        height: 30px;
+        padding: 0 14px;
+        border: 1px solid #dde2ea;
+        border-radius: 16px;
+        color: #667085;
+        background: white;
+        font-size: 12px;
+      }
+      .lock { margin-right: 8px; color: #22a06b; }
+      .extension-icon { width: 26px; height: 26px; border-radius: 8px; font-size: 14px; box-shadow: 0 3px 8px rgba(79,70,229,.2); }
+      .page {
+        position: relative;
+        height: 411px;
+        padding: 30px 54px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5ff 54%, #edfaff 100%);
+      }
+      .page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+      .brand { display: flex; align-items: center; gap: 10px; color: #344054; font-weight: 750; }
+      .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(145deg, #111827, #475569); }
+      .local-pill { padding: 6px 10px; border: 1px solid #dbe4f0; border-radius: 99px; color: #64748b; background: rgba(255,255,255,.72); font-size: 11px; }
+      .local-pill::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #22c55e; }
+      .card {
+        width: 585px;
+        margin: 0 auto;
+        padding: 24px 27px 26px;
+        border: 1px solid #e3e8f1;
+        border-radius: 16px;
+        background: rgba(255,255,255,.96);
+        box-shadow: 0 14px 35px rgba(51,65,85,.09);
+      }
+      h1 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+      .lead { margin: 4px 0 20px; color: #7b8495; font-size: 12px; }
+      .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+      label { display: block; color: #475467; font-size: 11px; font-weight: 650; }
+      .wide { grid-column: 1 / -1; }
+      input {
+        width: 100%;
+        height: 42px;
+        margin-top: 6px;
+        padding: 0 13px;
+        border: 1px solid #d7dce6;
+        border-radius: 9px;
+        outline: none;
+        color: #182033;
+        background: #fff;
+        font: 13px/1 inherit;
+        transition: border-color .15s, box-shadow .15s, background .15s;
+      }
+      input.active { border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99,102,241,.12); background: #fefeff; }
+      .submit { height: 38px; margin-top: 19px; padding: 0 17px; border: 0; border-radius: 9px; color: white; background: #111827; font-weight: 650; }
+      .menu {
+        position: absolute;
+        z-index: 10;
+        padding: 6px;
+        border: 1px solid #d9dde5;
+        border-radius: 10px;
+        background: rgba(255,255,255,.985);
+        box-shadow: 0 18px 42px rgba(15,23,42,.22), 0 3px 9px rgba(15,23,42,.1);
+        opacity: 0;
+        transform: scale(.97);
+        transform-origin: top left;
+      }
+      .menu.visible { opacity: 1; transform: scale(1); }
+      .context { left: 385px; top: 180px; width: 248px; }
+      .submenu { left: 627px; top: 245px; width: 224px; }
+      .menu-item { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 10px; border-radius: 6px; color: #202938; font-size: 12px; }
+      .menu-item.muted { color: #9aa2af; }
+      .menu-item.highlight { color: #312e81; background: #eef2ff; }
+      .separator { height: 1px; margin: 5px 7px; background: #e7e9ee; }
+      .shortcut { color: #9aa2af; font-size: 10px; }
+      .toast {
+        position: absolute;
+        right: 24px;
+        bottom: 22px;
+        z-index: 8;
+        padding: 11px 15px;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 10px;
+        color: #f8fafc;
+        background: #111827;
+        box-shadow: 0 13px 34px rgba(15,23,42,.25);
+        font-size: 12px;
+        font-weight: 650;
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      .toast.visible { opacity: 1; transform: translateY(0); }
+      .toast strong { color: #86efac; margin-right: 5px; }
+      .cursor {
+        position: absolute;
+        z-index: 30;
+        width: 24px;
+        height: 30px;
+        background: white;
+        clip-path: polygon(0 0, 0 78%, 25% 59%, 42% 96%, 55% 90%, 39% 56%, 69% 55%);
+        filter: drop-shadow(0 0 1px #111827) drop-shadow(0 2px 2px rgba(15,23,42,.45));
+      }
+      .ripple {
+        position: absolute;
+        z-index: 29;
+        width: 38px;
+        height: 38px;
+        border: 2px solid #6366f1;
+        border-radius: 50%;
+        opacity: 0;
+        transform: scale(.3);
+      }
+      .caption {
+        position: absolute;
+        left: 27px;
+        bottom: 24px;
+        color: #64748b;
+        font-size: 11px;
+        opacity: 0;
+      }
+      .caption.visible { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div class="browser">
+      <div class="chrome">
+        <div class="tab-row">
+          <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="tab"><span class="tab-icon">✦</span>Регистрация тестового пользователя</div>
+        </div>
+        <div class="toolbar">
+          <div class="nav">‹ › ↻</div>
+          <div class="address"><span class="lock">●</span>demo.local/users/new</div>
+          <div class="extension-icon">✦</div>
+        </div>
+      </div>
+      <div class="page">
+        <div class="page-head">
+          <div class="brand"><span class="brand-mark"></span>Acme Sandbox</div>
+          <div class="local-pill">Тестовое окружение</div>
+        </div>
+        <div class="card">
+          <h1>Создать пользователя</h1>
+          <p class="lead">Заполните профиль для проверки формы</p>
+          <div class="fields">
+            <label>Имя<input type="text" placeholder="Например, Анна Петрова" /></label>
+            <label>Роль<input type="text" placeholder="Должность" /></label>
+            <label class="wide">Email<input id="demo-input" type="email" name="customer_email" autocomplete="email" placeholder="name@example.com" /></label>
+          </div>
+          <button class="submit">Создать пользователя</button>
+        </div>
+        <div id="context" class="menu context">
+          <div class="menu-item">Отменить <span class="shortcut">Ctrl+Z</span></div>
+          <div class="menu-item muted">Повторить <span class="shortcut">Ctrl+Shift+Z</span></div>
+          <div class="separator"></div>
+          <div id="faker-root" class="menu-item"><span>🎭&nbsp; Сгенерировать данные</span><span>›</span></div>
+          <div class="separator"></div>
+          <div class="menu-item">Проверить правописание <span>›</span></div>
+        </div>
+        <div id="submenu" class="menu submenu">
+          <div id="auto" class="menu-item"><span>✨&nbsp; Угадать по полю</span></div>
+          <div class="menu-item"><span>↻&nbsp; Ещё такого же типа</span></div>
+          <div class="separator"></div>
+          <div class="menu-item"><span>👤&nbsp; Человек</span><span>›</span></div>
+          <div class="menu-item"><span>✉️&nbsp; Контакты</span><span>›</span></div>
+        </div>
+        <div id="toast" class="toast"><strong>✓</strong>Email вставлен</div>
+        <div id="caption" class="caption">Faker Fill распознал поле как email</div>
+      </div>
+      <div id="ripple" class="ripple"></div>
+      <div id="cursor" class="cursor"></div>
+    </div>
+    <script>
+      const cursor = document.querySelector("#cursor");
+      const ripple = document.querySelector("#ripple");
+      const context = document.querySelector("#context");
+      const submenu = document.querySelector("#submenu");
+      const fakerRoot = document.querySelector("#faker-root");
+      const auto = document.querySelector("#auto");
+      const input = document.querySelector("#demo-input");
+      const toast = document.querySelector("#toast");
+      const caption = document.querySelector("#caption");
+      const email = "anna.petrov@example.test";
+
+      const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+      const ease = (value) => 1 - Math.pow(1 - clamp(value), 3);
+      const mix = (from, to, progress) => from + (to - from) * ease(progress);
+
+      window.renderFrame = (time) => {
+        let x = 825;
+        let y = 128;
+        if (time < 1050) {
+          x = mix(825, 470, time / 1050);
+          y = mix(128, 375, time / 1050);
+        } else if (time < 1750) {
+          x = mix(470, 535, (time - 1050) / 700);
+          y = mix(375, 356, (time - 1050) / 700);
+        } else if (time < 2750) {
+          x = mix(535, 735, (time - 1750) / 1000);
+          y = mix(356, 346, (time - 1750) / 1000);
+        } else {
+          x = 735;
+          y = 346;
+        }
+        cursor.style.left = `${x}px`;
+        cursor.style.top = `${y}px`;
+
+        const clickProgress = clamp((time - 980) / 350);
+        ripple.style.left = "454px";
+        ripple.style.top = "358px";
+        ripple.style.opacity = time >= 980 && time < 1330 ? String(1 - clickProgress) : "0";
+        ripple.style.transform = `scale(${.3 + clickProgress * .9})`;
+
+        const contextVisible = time >= 1150 && time < 2950;
+        const submenuVisible = time >= 1800 && time < 2950;
+        context.classList.toggle("visible", contextVisible);
+        submenu.classList.toggle("visible", submenuVisible);
+        fakerRoot.classList.toggle("highlight", time >= 1550 && time < 2350);
+        auto.classList.toggle("highlight", time >= 2350 && time < 2950);
+        input.classList.toggle("active", time >= 850);
+
+        const typed = Math.floor(clamp((time - 3150) / 1500) * email.length);
+        input.value = time >= 3150 ? email.slice(0, typed) : "";
+        toast.classList.toggle("visible", time >= 4750 && time < 6550);
+        caption.classList.toggle("visible", time >= 4750 && time < 6550);
+      };
+      window.renderFrame(0);
+    </script>
+  </body>
+</html>
