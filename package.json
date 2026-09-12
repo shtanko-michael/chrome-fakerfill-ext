@@ -22,7 +22,7 @@
   "devDependencies": {
     "@types/chrome": "^0.1.2",
     "@types/node": "^24.3.0",
-    "esbuild": "^0.25.10",
+    "esbuild": "^0.28.2",
     "gifenc": "1.0.3",
     "pngjs": "7.0.0",
     "puppeteer-core": "25.10.0",
