@@ -20,7 +20,7 @@
     "@faker-js/faker": "10.6.0"
   },
   "devDependencies": {
-    "@types/chrome": "^0.1.2",
+    "@types/chrome": "^0.2.9",
     "@types/node": "^24.3.0",
     "esbuild": "^0.25.10",
     "gifenc": "1.0.3",
