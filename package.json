@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@types/chrome": "^0.1.2",
-    "@types/node": "^24.3.0",
+    "@types/node": "^26.5.0",
     "esbuild": "^0.25.10",
     "gifenc": "1.0.3",
     "pngjs": "7.0.0",
